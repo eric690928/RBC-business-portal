@@ -53,6 +53,10 @@ export async function initializeDatabase() {
     );
   `);
 
+  // Safe additive migration for existing installations. Existing sessions are
+  // invalidated only when a password/security version is explicitly changed.
+  await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_version INTEGER NOT NULL DEFAULT 0');
+
   const accountCount = await pool.query('SELECT COUNT(*)::int AS count FROM accounts');
   if (accountCount.rows[0].count === 0) {
     const a = await pool.query(`INSERT INTO accounts (account_ref, display_name, account_type, currency, balance_cents, available_cents)
