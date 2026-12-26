@@ -1,14 +1,16 @@
 {
-  "name": "readonly-business-portal",
-  "version": "1.0.0",
+  "name": "northstar-demo-platform",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch server/index.js",
-    "dev:client": "vite --host 0.0.0.0",
-    "build": "vite build --config client/vite.config.js",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "build:client": "vite build --config apps/client-portal/vite.config.js",
+    "build:admin": "vite build --config apps/admin-console/vite.config.js",
+    "build:legacy": "vite build --config client/vite.config.js",
+    "build": "npm run build:legacy && npm run build:client && npm run build:admin",
+    "check": "node --check server/index.js && node --check server/db.js",
+    "dev": "concurrently -k -n API,CLIENT,ADMIN \"node --env-file=.env server/index.js\" \"vite --config apps/client-portal/vite.config.js --host 0.0.0.0 --port 5173 --strictPort\" \"vite --config apps/admin-console/vite.config.js --host 0.0.0.0 --port 5174 --strictPort\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
